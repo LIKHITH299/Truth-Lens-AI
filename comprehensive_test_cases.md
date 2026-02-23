@@ -196,7 +196,7 @@ This document provides test cases for both functionalities:
 ### **Test 2: Error Handling**
 
 #### **API Key Issues**
-- **Scenario**: NewsAPI key is invalid/expired
+- **Scenario**: 
 - **Expected**: HTTP 500 or 404 with appropriate error message
 
 #### **Network Issues**
