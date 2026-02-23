@@ -1,0 +1,11 @@
+Python path: ['D:\\projects\\fake-news-detection-system', 'C:\\Users\\likie\\AppData\\Local\\Python\\pythoncore-3.14-64\\python314.zip', 'C:\\Users\\likie\\AppData\\Local\\Python\\pythoncore-3.14-64\\DLLs', 'C:\\Users\\likie\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib', 'C:\\Users\\likie\\AppData\\Local\\Python\\pythoncore-3.14-64', 'C:\\Users\\likie\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib\\site-packages']
+
+FAILED: pandas (No module named 'pandas')
+FAILED: numpy (No module named 'numpy')
+FAILED: sklearn (No module named 'sklearn')
+FAILED: sklearn.model_selection (No module named 'sklearn')
+FAILED: sklearn.feature_extraction.text (No module named 'sklearn')
+FAILED: sklearn.linear_model (No module named 'sklearn')
+FAILED: sklearn.metrics (No module named 'sklearn')
+FAILED: fastapi (No module named 'fastapi')
+FAILED: uvicorn (No module named 'uvicorn')
