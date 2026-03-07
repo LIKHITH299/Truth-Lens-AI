@@ -1,76 +1,144 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import Navbar from './components/Navbar';
-import Home from './pages/Home';
-import Detection from './pages/Detection';
-import History from './pages/History';
+import Sidebar from './components/Sidebar';
+import HeroSection from './components/HeroSection';
+import TrendingNews from './components/TrendingNews';
+import Loader from './components/Loader';
+import { predictNews } from './services/api';
+import { AnimatePresence, motion } from 'framer-motion';
 
-function App() {
-    const [activePage, setActivePage] = useState('home');
-    const [history, setHistory] = useState([]);
+// Lazy load About page
+const About = lazy(() => import('./pages/About'));
 
-    // Load history from localStorage on mount
-    useEffect(() => {
-        const savedHistory = localStorage.getItem('veri_news_history');
-        if (savedHistory) {
-            setHistory(JSON.parse(savedHistory));
-        }
-    }, []);
+const App = () => {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [activePage, setActivePage] = useState('home');
+  const [isLoading, setIsLoading] = useState(false);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState(null);
+  const [history, setHistory] = useState(() => {
+    const saved = localStorage.getItem('analysis_history');
+    return saved ? JSON.parse(saved) : [];
+  });
 
-    // Save history to localStorage whenever it changes
-    useEffect(() => {
-        localStorage.setItem('veri_news_history', JSON.stringify(history));
-    }, [history]);
+  const ResultCard = lazy(() => import('./components/ResultCard'));
 
-    const handleSaveResult = (result) => {
-        setHistory(prev => [result, ...prev]);
-    };
+  useEffect(() => {
+    localStorage.setItem('analysis_history', JSON.stringify(history));
+  }, [history]);
 
-    const handleClearHistory = () => {
-        if (window.confirm('Are you sure you want to clear all history?')) {
-            setHistory([]);
-        }
-    };
+  const handleVerify = async (text) => {
+    setIsLoading(true);
+    setError(null);
+    setResult(null);
 
-    return (
-        <div className="min-h-screen">
-            <Navbar activePage={activePage} setActivePage={setActivePage} />
+    // Scroll to results after a slight delay
+    setTimeout(() => {
+        window.scrollTo({ top: 400, behavior: 'smooth' });
+    }, 100);
 
-            <main className="animate-in fade-in duration-500">
-                {activePage === 'home' && (
-                    <Home onStart={() => setActivePage('detect')} />
-                )}
+    try {
+      const data = await predictNews(text);
+      setResult(data);
+      
+      // Update history
+      const newEntry = {
+        ...data,
+        text,
+        title: text.length > 50 ? text.substring(0, 50) + "..." : text,
+        timestamp: new Date().toISOString()
+      };
+      setHistory(prev => [newEntry, ...prev.slice(0, 19)]); // Keep last 20
+    } catch (err) {
+      setError(err.message || 'Intelligence engine encountered an error.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
-                {activePage === 'detect' && (
-                    <Detection onSaveResult={handleSaveResult} />
-                )}
+  const selectFromHistory = (item) => {
+    setResult(item);
+    setActivePage('home');
+    setSidebarOpen(false);
+    window.scrollTo({ top: 400, behavior: 'smooth' });
+  };
 
-                {activePage === 'history' && (
-                    <History history={history} onClear={handleClearHistory} />
-                )}
-            </main>
+  return (
+    <div className="min-h-screen relative flex flex-col items-center">
+      <div className="mesh-bg"></div>
+      
+      <Sidebar 
+        isOpen={sidebarOpen} 
+        setToggle={setSidebarOpen} 
+        history={history}
+        onSelectHistory={selectFromHistory}
+      />
+      
+      <Navbar 
+        toggleSidebar={() => setSidebarOpen(!sidebarOpen)} 
+        setActivePage={setActivePage}
+        activePage={activePage}
+      />
 
-            {/* Footer */}
-            <footer className="py-12 px-6 border-t border-white/10 mt-20">
-                <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-                    <div className="flex items-center gap-2 grayscale opacity-50">
-                        <span className="text-xl font-bold text-white tracking-tight">
-                            Veri<span className="text-primary-500">News</span>
-                        </span>
+      <main className="w-full flex-1 max-w-7xl mx-auto pb-24">
+        <AnimatePresence mode="wait">
+          {activePage === 'home' ? (
+            <motion.div
+              key="home"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="flex flex-col items-center"
+            >
+              <HeroSection onSubmit={handleVerify} isLoading={isLoading} />
+              
+              <Suspense fallback={<Loader />}>
+                   {(result || error || isLoading) && (
+                    <div className="w-full max-w-5xl px-4 flex flex-col items-center">
+                        {isLoading ? (
+                            <div className="mt-20 flex flex-col items-center gap-6">
+                                <Loader />
+                                <div className="text-slate-500 font-black uppercase tracking-widest text-[10px] animate-pulse">
+                                    Analyzing Article Intelligence...
+                                </div>
+                            </div>
+                        ) : (
+                            <ResultCard result={result} error={error} />
+                        )}
                     </div>
-                    <p className="text-gray-500 text-sm">
-                        © 2024 VeriNews ML Engine. All rights reserved.
-                        <span className="mx-2">|</span>
-                        Powered by FastAPI & Scikit-Learn
-                    </p>
-                    <div className="flex gap-6 text-gray-500 text-sm">
-                        <a href="#" className="hover:text-white transition-colors">Privacy</a>
-                        <a href="#" className="hover:text-white transition-colors">Documentation</a>
-                        <a href="#" className="hover:text-white transition-colors">API</a>
-                    </div>
-                </div>
-            </footer>
+                  )}
+              </Suspense>
+
+              <TrendingNews />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="about"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="w-full max-w-4xl mx-auto px-6 py-20"
+            >
+              <Suspense fallback={<Loader />}>
+                <About />
+              </Suspense>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </main>
+
+      <footer className="w-full py-12 border-t border-white/5 flex flex-col items-center gap-6">
+        <div className="text-xl font-black text-white/20 tracking-widest uppercase">
+            Truth<span className="text-white/10">Lens</span>
         </div>
-    );
-}
+        <div className="flex gap-8 text-[10px] font-bold text-slate-700 uppercase tracking-widest">
+            <span>NextGen AI Engine</span>
+            <span>Safety First</span>
+            <span>Open Verified</span>
+        </div>
+      </footer>
+    </div>
+  );
+};
 
 export default App;

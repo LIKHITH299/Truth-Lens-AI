@@ -15,10 +15,12 @@ export const predictNews = async (text) => {
         return response.data;
     } catch (error) {
         if (error.response) {
-            throw new Error(error.response.data.detail || 'Prediction failed');
+            // Priority: show the specific validation error if available
+            throw new Error(error.response.data.detail || 'Prediction failed connecting to the server.');
         }
-        throw new Error('Could not connect to the server');
+        throw new Error('Network error. Check if the backend is running.');
     }
 };
 
+export const axiosInstance = api;
 export default api;
