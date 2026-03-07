@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Send, Sparkling, FileText, LayoutList } from 'lucide-react';
+import { Send, Sparkles, FileText, LayoutList } from 'lucide-react';
 
 const HeroSection = ({ onSubmit, isLoading }) => {
     const [text, setText] = useState('');
@@ -23,7 +23,7 @@ const HeroSection = ({ onSubmit, isLoading }) => {
                 className="text-center mb-12 space-y-4"
             >
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-500 text-[10px] font-black uppercase tracking-widest mb-2 animate-bounce-slow">
-                    <Sparkling size={12} /> Next-Gen Verification
+                    <Sparkles size={12} /> Next-Gen Verification
                 </div>
                 <h1 className="text-5xl md:text-7xl font-black text-white tracking-tighter leading-none">
                     Truth<span className="text-gradient">Lens</span> AI

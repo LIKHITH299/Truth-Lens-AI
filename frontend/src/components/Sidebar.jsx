@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { History, TrendingUp, X, Clock, AlertCircle, CheckCircle, ShieldInfo } from 'lucide-react';
+import { History, TrendingUp, X, Clock, AlertCircle, CheckCircle, ShieldCheck } from 'lucide-react';
 
 const Sidebar = ({ isOpen, setToggle, history = [], onSelectHistory }) => {
     return (
@@ -26,7 +26,7 @@ const Sidebar = ({ isOpen, setToggle, history = [], onSelectHistory }) => {
                     >
                         <div className="flex justify-between items-center">
                             <div className="flex items-center gap-2">
-                                <ShieldInfo className="text-cyan-400" size={24} />
+                                <ShieldCheck className="text-cyan-400" size={24} />
                                 <span className="text-xl font-bold text-white uppercase tracking-wider">TruthLens</span>
                             </div>
                             <button onClick={() => setToggle(false)} className="lg:hidden text-slate-400 hover:text-white">
